@@ -1,5 +1,5 @@
-import { PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { PluginSettingTab, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { PRO_UI } from './pro';
 import type TranslationTokenAuditPlugin from './main';
 import { helloSettingItems } from './hello/settings';
@@ -19,7 +19,7 @@ export class TranslationTokenAuditSettingTab extends PluginSettingTab {
  productSettingDefinitions(): SettingDefinitionItem[] {
   return [
    { name: 'Local checks', desc: 'Choose notes with the Check translated line pairs command. The plugin reads note text and does not change it.' },
-   ...(this.auditPlugin.pro ? sponsorsSettingItems(this.auditPlugin.pro, PRO_UI) : []),
+   { name: 'Pro catalog value', visible: () => !this.auditPlugin.pro || proNoticeKind(this.auditPlugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'translation-token-audit', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.auditPlugin.pro ? sponsorsSettingItems(this.auditPlugin.pro, PRO_UI) : []),
   ];
  }
 }
