@@ -51,7 +51,26 @@ describe('plugin local checks and Pro gates', () => {
  });
  it('repairs saved input types', () => {
   expect(normalizeSettings(null)).toEqual(DEFAULT_SETTINGS);
+  expect(normalizeSettings(['bad'])).toEqual(DEFAULT_SETTINGS);
   expect(normalizeSettings({source:5,target:'t.md',folder:false,declarations:[]})).toEqual({...DEFAULT_SETTINGS,target:'t.md'});
+ });
+ it('handles Windows paths, empty paths, and repeated onunload cleanup', async () => {
+  bindPro(manager() as never);
+  const p = plugin();
+  expect(p.file('')).toBeNull();
+  expect(p.file(null as unknown as string)).toBeNull();
+  expect(p.file('Trans\\source.md')?.path).toBe('Trans/source.md');
+  const r = await p.checkFolder('Trans\\', '\uFEFFTrans\\source.md | Trans\\target.md\r\n');
+  expect(r).toHaveLength(1);
+  expect(r[0]?.result?.lines[0]?.status).toBe('pass');
+  const m = new AuditModal(p, false);
+  m.open();
+  expect(p.modals.size).toBe(1);
+  p.onunload();
+  p.onunload();
+  expect(p.modals.size).toBe(0);
+  expect(p.pro).toBeNull();
+  expect(isPro()).toBe(false);
  });
  it('uses the required sponsor prices and client id', () => {
   expect(SPONSORS).toMatchObject({clientId:'Ov23lic5UPGPZqhBlBGg',minMonthlyUsd:5,oneTimeUsd:15,oneTimeMonths:0,sponsorLogin:'theluckystrike'});

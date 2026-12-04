@@ -21,6 +21,7 @@ const printf = new RegExp('^%(?:[1-9][0-9]*\\$[sd]|\\(' + NAME + '\\)s|[sd])');
 /** Read only the declared grammar. Reject other brace and printf forms. */
 export function readTokens(text: string, grammar: Grammar = 'core'): TokenRead {
  const out: TokenRead = { tokens: [], order: [], unsupported: [] };
+ if (typeof text !== 'string' || !text) return out;
  let i = 0;
  while (i < text.length) {
   const tail = text.slice(i);
@@ -68,7 +69,8 @@ function difference(a: string[], b: string[]): Difference[] {
 }
 /** One terminal newline is a file terminator. Interior blank lines are units. */
 export function units(text: string): string[] {
- const normalized = text.replace(/\r\n?/g, '\n');
+ if (typeof text !== 'string') return [];
+ const normalized = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
  if (!normalized) return [];
  return (normalized.endsWith('\n') ? normalized.slice(0, -1) : normalized).split('\n');
 }
@@ -91,13 +93,17 @@ export function audit(source: string, target: string, grammar: Grammar = 'core')
 export interface Pair { source: string; target: string }
 /** Declarations use vault paths, with one source | target pair per line. */
 export function parsePairs(text: string): Pair[] {
- return text.split(/\r?\n/).filter(x => x.trim()).map((line, i) => {
-  const parts = line.split('|').map(x => x.trim());
-  if (parts.length !== 2 || !parts[0] || !parts[1] || parts.some(x => !x.endsWith('.md') || /(^|[\\/])\.\.([\\/]|$)/.test(x))) throw new Error(`Declaration ${i + 1}: use source.md | target.md.`);
+ if (typeof text !== 'string') return [];
+ return text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(x => x.trim()).map((line, i) => {
+  const parts = line.split('|').map(x => x.trim().replace(/\\/g, '/').replace(/\/+/g, '/').replace(/^\/+/, ''));
+  if (parts.length !== 2 || !parts[0] || !parts[1] || parts.some(x => !x.endsWith('.md') || /(^|\/)\.\.(\/|$)/.test(x))) throw new Error(`Declaration ${i + 1}: use source.md | target.md.`);
   return { source: parts[0], target: parts[1] };
  });
 }
 /** An empty folder or '/' (normalizePath of an empty field) selects the vault root. */
 export function inFolder(path: string, folder: string): boolean {
- return !folder || folder === '/' || path.startsWith(folder + '/');
+ const normFolder = typeof folder === 'string' ? folder.trim().replace(/\\/g, '/').replace(/\/+/g, '/').replace(/^\/+|\/+$/g, '') : '';
+ if (!normFolder) return true;
+ const normPath = typeof path === 'string' ? path.trim().replace(/\\/g, '/').replace(/\/+/g, '/').replace(/^\/+/, '') : '';
+ return normPath.startsWith(normFolder + '/');
 }

@@ -13,6 +13,7 @@ export default class TranslationTokenAuditPlugin extends Plugin {
  settings: AuditSettings = { ...DEFAULT_SETTINGS };
  pro: SponsorsManager | null = null;
  readonly modals = new Set<Modal>();
+ private stopped = false;
  async onload(): Promise<void> {
    // First: "What's new" reads its state before the settings load (packages/hello). It does not wait.
    setupHello(this, WHATS_NEW);
@@ -21,17 +22,24 @@ export default class TranslationTokenAuditPlugin extends Plugin {
   pro.init(); this.pro = pro; bindPro(pro);
   const tab = new TranslationTokenAuditSettingTab(this.app, this);
   this.addSettingTab(tab);
-  this.register(pro.onChange(() => tab.update()));
+  this.register(pro.onChange(() => { if (!this.stopped) tab.update(); }));
   this.addCommand({ id: 'check-pair', name: 'Check translated line pairs', callback: () => this.showAudit() });
   this.addCommand({ id: 'check-folder', name: 'Check declared pairs in a folder (pro)', callback: () => {
    if (this.requirePro()) this.showAudit(true);
   } });
   this.app.workspace.onLayoutReady(() => {
+   if (this.stopped) return;
    void pro.refresh();
-   this.registerInterval(window.setInterval(() => void pro.refresh(), 6 * 60 * 60 * 1000));
+   this.registerInterval(window.setInterval(() => { if (!this.stopped) void pro.refresh(); }, 6 * 60 * 60 * 1000));
   });
  }
- onunload(): void { for (const modal of [...this.modals]) modal.close(); resetPro(); }
+ onunload(): void {
+  this.stopped = true;
+  for (const modal of [...this.modals]) modal.close();
+  this.modals.clear();
+  resetPro();
+  this.pro = null;
+ }
  requirePro(): boolean {
   if (isPro()) return true;
   proNotice('This is a pro feature.');
@@ -43,7 +51,8 @@ export default class TranslationTokenAuditPlugin extends Plugin {
   new NotePicker(this, title, onChoose).open();
  }
  file(path: string): TFile | null {
-  const file = this.app.vault.getAbstractFileByPath(normalizePath(path));
+  if (typeof path !== 'string' || !path.trim()) return null;
+  const file = this.app.vault.getAbstractFileByPath(normalizePath(path.replace(/\\/g, '/')));
   return file instanceof TFile && file.extension === 'md' ? file : null;
  }
  async checkPair(pair: Pair, grammar: Grammar = 'core'): Promise<PairReport> {
@@ -57,7 +66,7 @@ export default class TranslationTokenAuditPlugin extends Plugin {
  }
  async checkFolder(folder: string, declarations: string, grammar: Grammar = 'core'): Promise<PairReport[]> {
   if (!this.requirePro()) return [];
-  const root = normalizePath(folder.trim());
+  const root = normalizePath((typeof folder === 'string' ? folder : '').trim().replace(/\\/g, '/'));
   const pairs = parsePairs(declarations).map(p => ({ source: normalizePath(p.source), target: normalizePath(p.target) }));
   if (!pairs.length) throw new Error('Declare at least one source | target pair.');
   if (pairs.some(p => !inFolder(p.source, root) || !inFolder(p.target, root))) throw new Error('A declared note is outside the selected folder. No pairs checked.');
@@ -76,7 +85,9 @@ export default class TranslationTokenAuditPlugin extends Plugin {
   await leaf.openFile(file, { active: true, state: { mode: 'source' } });
   const view = this.app.workspace.getActiveViewOfType(MarkdownView);
   if (!view || view.file?.path !== file.path) { new Notice('Could not open the target editor.'); return; }
-  const pos = { line: Math.max(0, Math.min(line - 1, view.editor.lineCount() - 1)), ch: 0 };
+  const safeLine = Number.isFinite(line) ? Math.trunc(line) : 1;
+  const maxLine = Math.max(0, view.editor.lineCount() - 1);
+  const pos = { line: Math.max(0, Math.min(safeLine - 1, maxLine)), ch: 0 };
   view.editor.setCursor(pos);
   view.editor.scrollIntoView({ from: pos, to: pos }, true);
  }

@@ -6,7 +6,7 @@ import { helloSettingItems } from './hello/settings';
 export interface AuditSettings { source: string; target: string; folder: string; declarations: string }
 export const DEFAULT_SETTINGS: AuditSettings = { source: '', target: '', folder: '', declarations: '' };
 export function normalizeSettings(raw: unknown): AuditSettings {
- const value = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
+ const value = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
  return Object.fromEntries(Object.entries(DEFAULT_SETTINGS).map(([key, fallback]) => [key, typeof value[key] === 'string' ? value[key] : fallback])) as unknown as AuditSettings;
 }
 export class TranslationTokenAuditSettingTab extends PluginSettingTab {
