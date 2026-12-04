@@ -19,7 +19,7 @@ export class TranslationTokenAuditSettingTab extends PluginSettingTab {
  productSettingDefinitions(): SettingDefinitionItem[] {
   return [
    { name: 'Local checks', desc: 'Choose notes with the Check translated line pairs command. The plugin reads note text and does not change it.' },
-   { name: 'Pro catalog value', visible: () => !this.auditPlugin.pro || proNoticeKind(this.auditPlugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'translation-token-audit', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.auditPlugin.pro ? sponsorsSettingItems(this.auditPlugin.pro, PRO_UI) : []),
+   { name: 'Pro catalog value', visible: () => !this.auditPlugin.pro || proNoticeKind(this.auditPlugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'translation-token-audit', surface: 'settings', detail: PRO_UI.proSummary, proFeatures: ['Batch checks for declared source and target note pairs in a folder', 'Core plus dollar-brace (${name}) placeholder grammar support', 'Saved folder paths and pair declarations across audit runs'] }); } }, ...(this.auditPlugin.pro ? sponsorsSettingItems(this.auditPlugin.pro, PRO_UI) : []),
   ];
  }
 }
