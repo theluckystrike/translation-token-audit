@@ -97,3 +97,22 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 ## Support
 
 For support, visit [notemods.com](https://notemods.com). Include the plugin version, Obsidian version, selected grammar and a small source and target example. Remove private content before you share it. A useful example states the expected tokens and the result that you received. Keep a copy of the original translation files while you review edits.
+
+## Thirty-second quickstart
+
+1. Open Obsidian Settings, select Community plugins, and enable Translation Token Audit.
+2. Open the Translation Token Audit settings tab to review default vault options.
+3. Run the main command from the Obsidian command palette to test it on any note.
+
+## Free and Pro comparison
+
+| Feature | Free | NoteMods Pro ($29 once or $9 monthly) |
+| --- | --- | --- |
+| Core plugin workflow | Included | Included |
+| Saved presets and Pro options | Limited | Included across all 278+ NoteMods plugins |
+| Activation method | None needed | Instant GitHub sign-in with no license keys |
+| Obsidian Starter Vaults | [35 free Starter Vaults](https://notemods.com/starter-vault/) | [35 free Starter Vaults](https://notemods.com/starter-vault/) |
+
+- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565)
+- [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
+- [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
